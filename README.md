@@ -315,4 +315,4 @@ Each result file has one JSON record per question: the full multi-turn transcrip
   - DPIR / DRUNet and SCUNet from [KAIR](https://github.com/cszn/KAIR), [FBCNN](https://github.com/jiaxi-jiang/FBCNN), [Zero-DCE++](https://github.com/Li-Chongyi/Zero-DCE_extension).
   - The DPIR deblurring loop is adapted from KAIR (MIT).
   - Weights are downloaded from the authors' releases and not redistributed here.
-- Benchmark images (V*, HR-Bench, MME-RealWorld) are downloaded by `scripts/download_data.sh` and not redistributed. The repository contains only our result records and figures.
+- Benchmark images (V*, HR-Bench, MME-RealWorld) are downloaded by `scripts/download_data.sh`. The repository contains our result records and figures, and `report/` shows a few benchmark images as examples for academic use. The copyright of these images belongs to their owners.

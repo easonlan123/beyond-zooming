@@ -25,11 +25,8 @@
 
 \title{Beyond Zooming: Learning to Restore Visual Evidence for Multimodal Reasoning}
 
-% The public repository leaves out the author line and the figures with benchmark photos.
-\author{Team 11\IfFileExists{figures/authors.pdf}{\\[3pt]\includegraphics{authors.pdf}}{}}
-\newcommand{\photofigure}[2]{%
-  \IfFileExists{figures/#2}{\includegraphics[width=#1]{#2}}{%
-    \fbox{\parbox[c][0.3\dimexpr#1\relax][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{\centering\footnotesize Photo left out: the dataset license does not allow redistribution.}}}}
+\author{Team 11\\[3pt]
+\includegraphics{authors.pdf}}
 
 \begin{document}
 \maketitle
@@ -57,7 +54,7 @@ With severe defocus blur, the accuracy of DeepEyes on V*~\cite{wu2024vstar} fall
 
 \begin{figure}[t]
   \centering
-  \photofigure{\linewidth}{paper_problem.jpg}
+  \includegraphics[width=\linewidth]{paper_problem.jpg}
   \caption{\textbf{Zooming on a degraded image.} DeepEyes zooms to the right place, but the spider on the sail is lost. The bars show its accuracy on the 191 V* questions, on clean images and with defocus blur at severity 3.}
   \label{fig:problem}
 \end{figure}
@@ -97,7 +94,7 @@ Low resolution is the case that started this project: small text covers only a f
 
 \begin{figure}[t]
   \centering
-  \photofigure{\linewidth}{paper_qual_degradations.jpg}
+  \includegraphics[width=\linewidth]{paper_qual_degradations.jpg}
   \caption{\textbf{Degradation types and severities} on one V* image. \cref{tab:deg} gives the parameters.}
   \label{fig:deg}
 \end{figure}
@@ -159,7 +156,7 @@ Both fixes together gain 6.4 to 12.3 points, which is still less than whole-imag
 
 \begin{figure}[t]
   \centering
-  \photofigure{\linewidth}{paper_zoom.jpg}
+  \includegraphics[width=\linewidth]{paper_zoom.jpg}
   \caption{\textbf{A moved zoom.} The first zoom of DeepEyes on the clean image (green) and on the motion-blurred image (red). On the blurred image, the model reads the wrong display.}
   \label{fig:zoom}
 \end{figure}
@@ -261,7 +258,7 @@ This trigger is not significantly worse than an oracle that knows the true type.
 
 \begin{figure}[t]
   \centering
-  \photofigure{\linewidth}{paper_pipeline.jpg}
+  \includegraphics[width=\linewidth]{paper_pipeline.jpg}
   \caption{\textbf{The pipeline.} DeepEyes answers one yes/no question per type. The strongest yes selects the restorer, and DeepEyes then answers on the restored image. Without restoration, its answer to this question is wrong.}
   \label{fig:pipeline}
 \end{figure}
@@ -309,8 +306,8 @@ We ran only the generalist model of FoundIR with 4 sampling steps, so a stronger
 
 \begin{figure*}[t]
   \centering
-  \photofigure{0.47\linewidth}{paper_qual_main2.jpg}\hfill
-  \photofigure{0.47\linewidth}{paper_qual_main.jpg}
+  \includegraphics[width=0.47\linewidth]{paper_qual_main2.jpg}\hfill
+  \includegraphics[width=0.47\linewidth]{paper_qual_main.jpg}
   \caption{\textbf{Two selected V* examples.} The red box marks the zoom of the model, and the corner shows it enlarged. Left: only the typed restorer moves the zoom to the seesaw. Right: all three zoom to the scarf, but only the typed restorer shows its color.}
   \label{fig:qual}
 \end{figure*}
@@ -425,7 +422,7 @@ So we use this study only to look at behavior.
 
 \begin{figure}[t]
   \centering
-  \photofigure{\linewidth}{gpt_cases.jpg}
+  \includegraphics[width=\linewidth]{gpt_cases.jpg}
   \caption{\textbf{Two GPT-6.3 cases.} (a) A low-light image is brightened as a whole, and the crop then shows both objects. (b) In a self-review, deblurring a crop gives a grid pattern. Deblurring the whole image with a new blur estimate shows the scene, and the yellow boxes (added by us) mark the two objects.}
   \label{fig:gpt}
 \end{figure}
