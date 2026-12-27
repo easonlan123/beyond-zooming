@@ -25,3 +25,7 @@ __pycache__/
 # visual grids of benchmark images (dataset licences: regenerate with explore/e0_check_restorers.py)
 results/check_restorers/*.jpg
 results/zoom_examples/
+# Report: the author line and the figures that show benchmark photos (dataset licences) stay local
+report/build/
+report/figures/authors.pdf
+report/figures/*.jpg
