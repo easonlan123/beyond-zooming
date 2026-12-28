@@ -32,25 +32,40 @@
 \maketitle
 
 \begin{abstract}
-Models that think with images zoom into a region before they answer, but a zoom on a degraded image only enlarges the damage.
-We study how to add image restoration to DeepEyes, a 7B model that is trained to zoom, across blur, low light, haze, rain, and other degradations.
-Our first idea, to restore the zoomed region, does not help on average, because the degradation also makes the model zoom to the wrong place.
-If we restore the whole image before the model sees it, accuracy on V* rises by 8.3 points on average over six degradation types, mostly from motion blur and low resolution.
-This result raises two questions: when to restore, and with which restorer.
-For most weather, light, and blur types, DeepEyes can answer the first one without training, but only if we ask about each type by name and before it starts to reason.
-With one restorer per type, its accuracy on V* images with four severe degradations rises from 67.5\% to 76.6\%, against 72.8\% with a single all-in-one restorer.
-Finally, we test if the model can learn this by itself.
-On motion blur, reinforcement learning teaches it to call a restoration tool, but it then restores every image, also the clean ones, and stays below the simple pipeline that restores first.
+Models that think with images, such as DeepEyes, gather visual evidence by zooming, but zooming 
+into a degraded image only enlarges the damage.
+In this study, we explore how to add image restoration to this kind of reasoning.
+Restoring only the zoomed region helps little, because the degradation already misleads where the 
+model zooms; restoring the whole image before the model reasons works much better.
+Without any additional training, DeepEyes can identify whether an image is degraded and determine 
+the type of degradation, although its accuracy is highly sensitive to prompt design. This 
+assessment can be performed before the model begins reasoning, and its output can be used to select 
+the appropriate restorer.
+A restorer matched to each type gains more than a single all-in-one restorer, mostly on blur.
+When we train DeepEyes with reinforcement learning to call a restoration tool by itself,
+it learns to use the tool but restores every image, also the clean ones, 
+because our reward does not penalize a needless restoration.
+Finally, we compare the thinking process of GPT-6.3 to our pipeline. It checks its own restored 
+evidence: when a restored crop shows artifacts, it turns to restoring the whole image, the same 
+choice that our pipeline makes by design.
+Our results show that where and when to restore matter as much as which restorer, and that 
+restraint is what a model still has to learn.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
 Multimodal models often fail on small details in large images.
-DeepEyes~\cite{zheng2026deepeyes} addresses this problem with a zoom tool: the model selects a region, looks at the enlarged crop, and then answers.
-This works when the detail is in the image.
+DeepEyes~\cite{zheng2026deepeyes} addresses this problem with a zoom tool: the model selects a 
+region, looks at the enlarged crop, and then answers.
+Like other models that think with images, it adds visual evidence to its reasoning, but it assumes
+that the image itself is clean.
 When the image is blurred, dark, or covered by rain, the crop is larger but not clearer (\cref{fig:problem}).
-With severe defocus blur, the accuracy of DeepEyes on V*~\cite{wu2024vstar} falls from 85.9\% to 43.5\%.
+With severe defocus blur, the accuracy of DeepEyes on V*~\cite{wu2024vstar} falls from 85.9\% 
+to 43.5\%.
+We measure such drops on images that we degrade ourselves, because no public benchmark pairs clean 
+and degraded versions of the same images with questions: we add twelve types of degradation to the 
+images of V* and MME-RealWorld OCR~\cite{zhang2025mmerealworld} (\cref{sec:setup}).
 
 \begin{figure}[t]
   \centering
@@ -60,14 +75,38 @@ With severe defocus blur, the accuracy of DeepEyes on V*~\cite{wu2024vstar} fall
 \end{figure}
 
 The natural fix is to restore what the model zooms into.
-We started this project with that idea, and it mostly failed.
-The reason for the failure shaped the rest of the work, and each section of this report answers the question that the previous one leaves open:
-\begin{itemize}[leftmargin=*, nosep]
-  \item What to restore? \cref{sec:where} shows that the whole image must be restored, not the zoomed region, because a degraded image also misleads the zoom.
-  \item When to restore? \cref{sec:when} shows that DeepEyes recognizes most degradations without training, if we ask before it starts to reason.
-  \item With which restorer? \cref{sec:which} compares one restorer per degradation type with one all-in-one model.
-  \item Can the model learn to do this itself? \cref{sec:rl} trains DeepEyes with a restoration tool, and \cref{sec:gpt} looks at how a stronger model, GPT-6.3, handles the same images.
-\end{itemize}
+We started this project with that idea, and it mostly failed (\cref{sec:where}).
+On V*, a restored crop helps on none of six degradation types by more than 2.1 points, and even a 
+perfect crop from the clean image adds only 0.9 points.
+The reason is that the degradation also misleads the zoom: the first zoom misses the correct region 
+in 61\% of the wrong answers, against 40\% on clean images.
+Restoring the whole image before DeepEyes sees it repairs the view, the zoom, and the crop at once, 
+and raises the accuracy on V* by 8.3 points on average over the six types, mostly on motion blur and 
+low resolution.
+
+
+A restorer helps only on degraded images, so the system must also decide when to use it (\cref{sec:when}).
+DeepEyes can make this decision without training.
+With one yes/no question per type, it recognizes 88.0\% of the synthetic images at severity 2 and 
+87.7\% of real degraded photos.
+After the yes/no answers name the type, the pipeline can further select a restorer (\cref{sec:which}).
+On V* with four severe degradations, one restorer per type raises the accuracy of DeepEyes from 
+67.5\% to 76.6\%, against 72.8\% with the all-in-one FoundIR~\cite{li2025foundir}.
+
+
+The pipeline is a fixed procedure around the model, so we train DeepEyes with GRPO~\cite{shao2024deepseekmath} 
+to call a whole-image restoration tool by itself (\cref{sec:rl}).
+On motion-blurred OCR images, its accuracy rises from 59.5\% for the original DeepEyes to 73.2\%, 
+and about half of the gain from training comes from fewer invalid tool calls.
+But after 50 steps it restores every image, also the clean ones, and it stays below the simple 
+pipeline that restores all blurred images first (78.3\%).
+To see what a better policy can look like, we also study GPT-6.3 on 70 severely degraded V* cases (\cref{sec:gpt}).
+In a self-review, it notices when a restored crop has artifacts and turns to the whole image, which 
+is the same choice as our pipeline.
+
+Together, these results change where we look for the difficulty: where and when to restore matter 
+at least as much as which restorer, and restraint in using a restorer is what training has not yet 
+taught.
 
 \section{Related work}
 \label{sec:related}
@@ -291,18 +330,26 @@ This trigger is not significantly worse than an oracle that knows the true type.
 \section{Which restorer: one per type or all-in-one?}
 \label{sec:which}
 
-The yes/no questions also name the type, so the pipeline can select a restorer that is trained for it.
+Once the yes/no questions find a degradation, the pipeline still has to choose a restorer.
 We compare two designs.
-The typed design has one restorer per type, for example Restormer for defocus blur and CIDNet~\cite{yan2025hvi} for low light (\cref{sec:app-restorers}).
-The all-in-one design uses FoundIR for every type, so it needs only the decision to restore.
-FoundIR ran on four types, and \cref{tab:main} compares the designs on these.
+The typed design takes the type that the questions name and runs a corresponding restorer, 
+for example Restormer for defocus blur and CIDNet~\cite{yan2025hvi} for low light (\cref{sec:app-restorers}).
+The all-in-one design runs all-in-one restorer FoundIR for every type, so it needs only the 
+decision whether to restore, not the type.
+We ran FoundIR on four types, and \cref{tab:main} compares the two designs on them.
 
 The typed design has the best overall accuracy on all three sets.
-Its advantage over FoundIR is significant on V* at severity 3 and on OCR, but not on V* at severity 2.
-Most of the advantage comes from defocus blur, the most harmful type, where a deblurring model recovers details that FoundIR leaves blurred (\cref{fig:qual}).
-Without defocus blur, the two designs do not differ significantly on any set, and FoundIR is better on severe rain.
-So a type label does not guarantee the best restorer.
-We ran only the generalist model of FoundIR with 4 sampling steps, so a stronger setting can close a part of the gap.
+Its advantage over FoundIR is significant on V* at severity 3 and on OCR, but not on V* at severity 
+2.
+Most of this advantage comes from defocus blur, the most harmful type, where a deblurring model 
+recovers details that FoundIR leaves blurred (\cref{fig:qual}).
+Without defocus blur, the two designs do not differ significantly on any set, and FoundIR is even 
+better on severe rain.
+The choice is therefore a trade-off.
+Typed restorers reach the higher accuracy, but they need one model per type and a correct type 
+label.
+The all-in-one restorer is simpler, with one model and only a yes/no decision, and it comes close 
+on every type except defocus blur.
 
 \begin{figure*}[t]
   \centering
@@ -327,7 +374,7 @@ It costs 18 points at severity 3, but even the correct restorer recovers only 0.
 \end{figure}
 
 This pipeline works, but it is a fixed procedure around the model: seven questions, one restorer, and one answer.
-The tool call of \cref{sec:when} failed without training, so the next question is whether training can teach it.
+, so the next question is whether training can teach it.
 
 \section{Can the model learn to restore?}
 \label{sec:rl}
