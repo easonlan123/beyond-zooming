@@ -60,12 +60,12 @@ DeepEyes~\cite{zheng2026deepeyes} addresses this problem with a zoom tool: the m
 region, looks at the enlarged crop, and then answers.
 Like other models that think with images, it adds visual evidence to its reasoning, but it assumes
 that the image itself is clean.
-When the image is blurred, dark, or covered by rain, the crop is larger but not clearer (\cref{fig:problem}).
-With severe defocus blur, the accuracy of DeepEyes on V*~\cite{wu2024vstar} falls from 85.9\% 
-to 43.5\%.
-We measure such drops on images that we degrade ourselves, because no public benchmark pairs clean 
-and degraded versions of the same images with questions: we add twelve types of degradation to the 
-images of V* and MME-RealWorld OCR~\cite{zhang2025mmerealworld} (\cref{sec:setup}).
+When the image is blurred, dark, or covered by rain, the crop is larger but not clearer 
+(\cref{fig:problem}): with severe defocus blur, the accuracy of DeepEyes on V*~\cite{wu2024vstar} 
+falls from 85.9\% to 43.5\%.
+We therefore ask how a model that thinks with images should restore the evidence it looks at, and 
+study this question with twelve types of degradation on V* and MME-RealWorld 
+OCR~\cite{zhang2025mmerealworld} (\cref{sec:setup}).
 
 \begin{figure}[t]
   \centering
@@ -76,37 +76,42 @@ images of V* and MME-RealWorld OCR~\cite{zhang2025mmerealworld} (\cref{sec:setup
 
 The natural fix is to restore what the model zooms into.
 We started this project with that idea, and it mostly failed (\cref{sec:where}).
-On V*, a restored crop helps on none of six degradation types by more than 2.1 points, and even a 
-perfect crop from the clean image adds only 0.9 points.
-The reason is that the degradation also misleads the zoom: the first zoom misses the correct region 
-in 61\% of the wrong answers, against 40\% on clean images.
-Restoring the whole image before DeepEyes sees it repairs the view, the zoom, and the crop at once, 
-and raises the accuracy on V* by 8.3 points on average over the six types, mostly on motion blur and 
-low resolution.
+The degradation does not only damage the crop; it also misleads where the model zooms, so even a 
+perfect crop helps little.
+Restoring the whole image before the model reasons repairs the view, the zoom, and the crop at once, 
+and it works much better.
 
+A restorer helps only on degraded images, so the system must also decide when to restore, and with 
+which restorer (\cref{sec:when,sec:which}).
+DeepEyes can identify the type of image degradation without any additional training by asking a 
+simple question before the model begins reasoning. Based on its answer, which specifies the 
+degradation type, the pipeline can then select and run the corresponding restorer trained for 
+that type of degradation.
+We compare this design with a single all-in-one restorer, which needs only the decision whether to 
+restore.
 
-A restorer helps only on degraded images, so the system must also decide when to use it (\cref{sec:when}).
-DeepEyes can make this decision without training.
-With one yes/no question per type, it recognizes 88.0\% of the synthetic images at severity 2 and 
-87.7\% of real degraded photos.
-After the yes/no answers name the type, the pipeline can further select a restorer (\cref{sec:which}).
-On V* with four severe degradations, one restorer per type raises the accuracy of DeepEyes from 
-67.5\% to 76.6\%, against 72.8\% with the all-in-one FoundIR~\cite{li2025foundir}.
+Finally, we ask whether the model can learn this behavior by itself (\cref{sec:rl}).
+After being trained with reinforcement learning to use a restoration tool, DeepEyes learns to 
+invoke the tool. However, it applies restoration to every image, including clean ones, due to 
+reward hacking caused by the lack of a penalty for unnecessary restoration.
+Moreover, we compare our pipeline with a much stronger model, GPT-6.3. We observe that GPT-6.3 
+examines the restored evidence and switches to restoring the entire image when artifacts appear 
+in a restored crop. This behavior aligns with the pipeline we design.
 
-
-The pipeline is a fixed procedure around the model, so we train DeepEyes with GRPO~\cite{shao2024deepseekmath} 
-to call a whole-image restoration tool by itself (\cref{sec:rl}).
-On motion-blurred OCR images, its accuracy rises from 59.5\% for the original DeepEyes to 73.2\%, 
-and about half of the gain from training comes from fewer invalid tool calls.
-But after 50 steps it restores every image, also the clean ones, and it stays below the simple 
-pipeline that restores all blurred images first (78.3\%).
-To see what a better policy can look like, we also study GPT-6.3 on 70 severely degraded V* cases (\cref{sec:gpt}).
-In a self-review, it notices when a restored crop has artifacts and turns to the whole image, which 
-is the same choice as our pipeline.
-
-Together, these results change where we look for the difficulty: where and when to restore matter 
-at least as much as which restorer, and restraint in using a restorer is what training has not yet 
-taught.
+In conclusion, our contributions are as follows:
+\begin{itemize}[leftmargin=*, nosep]
+  \item We build a paired evaluation by adding twelve types of degradation to V* and MME-RealWorld 
+  OCR, so that every question is asked on both a clean and a degraded version of the same image.
+  \item We show that restoring the whole image before the model reasons is far more effective than 
+  restoring the zoomed crop, because the degradation already misleads where the model zooms.
+  \item We show that DeepEyes, without any training, can tell whether and how an image is degraded 
+  when it is asked before it reasons, and we use its answer to select a restorer matched to the 
+  type, which gains more than the all-in-one FoundIR~\cite{li2025foundir}.
+  \item We train DeepEyes with GRPO~\cite{shao2024deepseekmath} to call a restoration tool by itself 
+  and find that it learns to use the tool but not when to hold back, while GPT-6.3 examines the 
+  results of crop restoration and switches to whole-image restoration when artifacts are detected, 
+  following the same strategy as our proposed pipeline.
+\end{itemize}
 
 \section{Related work}
 \label{sec:related}
