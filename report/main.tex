@@ -264,7 +264,7 @@ The real photos come from seven public restoration datasets, one per type (\cref
 At severity 1, it misses most images with haze, overexposure, or underwater color.
 The generic question asks only if the image quality is degraded.
 DeepEyes says yes for almost all images with synthetic defocus blur, but for few images with synthetic rain or snow.
-The likely reason is that it sees rain and snow as part of the nature scene and not as a quality problem.
+The likely reason is that it sees rain and snow as part of the natural scene and not as a quality problem.
 The weak cases are mild haze, which looks like a photo with low contrast, and real defocus, where only a part of the photo is blurred.
 
 Two types of \cref{sec:where} stay invisible to the model: it names low resolution and JPEG compression on less than 3\% of the images and calls most of them clean.
@@ -378,7 +378,7 @@ It costs 18 points at severity 3, but even the correct restorer recovers only 0.
 \end{figure}
 
 This pipeline works, but it is a fixed procedure around the model: seven questions, one restorer, and one answer.
-, so the next question is whether training can teach it.
+The tool call of \cref{sec:when} did not help without training, so the next question is whether training can teach it.
 
 \section{Can the model learn to restore?}
 \label{sec:rl}
